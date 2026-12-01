@@ -42,12 +42,6 @@
       12.5,
       50.0
     ],
-    "claude-opus-5": [
-      5.0,
-      0.5,
-      6.25,
-      25.0
-    ],
     "claude-opus-5.5": [
       4.0,
       0.2,
@@ -90,6 +84,24 @@
       null,
       10.0
     ],
+    "gemini-4-carbon": [
+      2.0,
+      0.1,
+      null,
+      10.0
+    ],
+    "gemini-4-hydrogen": [
+      1.5,
+      0.075,
+      null,
+      7.5
+    ],
+    "gemini-4-neon": [
+      3.0,
+      0.15,
+      null,
+      15.0
+    ],
     "gpt-5.3-codex": [
       1.75,
       0.175,
@@ -113,12 +125,6 @@
       0.4,
       5.0,
       20.0
-    ],
-    "gpt-5.6-terra": [
-      2.0,
-      0.2,
-      2.5,
-      12.0
     ],
     "gpt-6-astra": [
       10.0,
@@ -150,6 +156,18 @@
       1.25,
       5.0
     ],
+    "gpt-6.2-astra": [
+      8.0,
+      0.4,
+      10.0,
+      40.0
+    ],
+    "gpt-6.2-sol": [
+      2.0,
+      0.1,
+      2.5,
+      10.0
+    ],
     "grok-4.5": [
       2.0,
       0.5,
@@ -179,8 +197,20 @@
       0.02,
       null,
       1.2
+    ],
+    "mai-code-2": [
+      0.5,
+      0.025,
+      null,
+      2.5
+    ],
+    "mai-code-2-flash": [
+      0.05,
+      0.005,
+      null,
+      0.25
     ]
   },
-  "retrievedAt": "2026-11-10T14:20:04Z",
+  "retrievedAt": "2026-12-01T10:45:40Z",
   "source": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing.md"
 }

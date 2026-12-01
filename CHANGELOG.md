@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Fixed
+## [0.5.0] - 2026-12-01
+
+### Added
 
 - By default, the **This month** chart shows a virtual day 0 with zero credits at the left edge. Use `--no-day-zero` to start the chart at day 1.
+
+### Changed
+
+- Refreshed the bundled pricing snapshot from GitHub's published model pricing.
 
 ## [0.4.2] - 2026-11-10
 
