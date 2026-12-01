@@ -354,7 +354,9 @@ class CreditChart(PlotextPlot):
             plt.hline(value, color=grid_color)
 
         xs = list(range(len(self._values)))
-        plt.xlim(-0.5, max(len(xs) - 0.5, 0.5))
+        # Align the virtual day 0 with the left edge of the plot.
+        left = 0 if self._labels and self._labels[0] == "0" else -0.5
+        plt.xlim(left, max(len(xs) - 0.5, 0.5))
         plt.plot(xs, self._values, color=line_color, marker="braille")
         plt.scatter([xs[-1]], [self._values[-1]], color=line_color, marker="braille")
         plt.title(f"{self._range_label} · Cumulative credits")
@@ -528,7 +530,7 @@ class CreditEstimatorApp(App):
 
     def __init__(self, db: str, budget: float, interval: int,
                  compact_width: int = COMPACT_WIDTH, compact_height: int = COMPACT_HEIGHT,
-                 offline: bool = False):
+                 offline: bool = False, *, show_day_zero: bool = True):
         super().__init__()
         self.db = db
         self.budget = budget
@@ -536,6 +538,7 @@ class CreditEstimatorApp(App):
         self.compact_width = compact_width
         self.compact_height = compact_height
         self.offline = offline
+        self.show_day_zero = show_day_zero
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
@@ -620,6 +623,10 @@ class CreditEstimatorApp(App):
         labels, cumulative = build_series(rows, range_key)
         model_rows = summarize_by_model(rows)
         total = cumulative[-1] if cumulative else 0.0
+
+        if range_key == "month" and self.show_day_zero and cumulative:
+            labels = ["0", *labels]
+            cumulative = [0.0, *cumulative]
 
         chart = self.query_one("#chart", CreditChart)
         chart.update_data(labels, cumulative, range_label, self.budget)
@@ -735,6 +742,8 @@ def main() -> None:
                     help=f"Terminal width threshold below which compact mode activates (default {COMPACT_WIDTH})")
     ap.add_argument("--compact-height", type=int, default=COMPACT_HEIGHT,
                     help=f"Terminal height threshold below which compact mode activates (default {COMPACT_HEIGHT})")
+    ap.add_argument("--no-day-zero", dest="show_day_zero", action="store_false",
+                    help="Hide the virtual day 0 on the This month chart (TUI only)")
     ap.add_argument("--output", choices=["json", "table"], default=None,
                     help="Print monthly data in the given format and exit (no TUI)")
     ap.add_argument("--remaining", action="store_true",
@@ -767,7 +776,7 @@ def main() -> None:
 
     app = CreditEstimatorApp(db=args.db, budget=args.budget, interval=args.interval,
                              compact_width=args.compact_width, compact_height=args.compact_height,
-                             offline=args.offline)
+                             offline=args.offline, show_day_zero=args.show_day_zero)
     app.run()
 
 

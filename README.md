@@ -98,6 +98,7 @@ occe --remaining
 | `--interval` | `30` | Auto-refresh interval in seconds (TUI only) |
 | `--compact-width` | `80` | Terminal width (columns) below which compact mode activates |
 | `--compact-height` | `30` | Terminal height (rows) below which compact mode activates |
+| `--no-day-zero` | off | Hide the virtual day 0 on the **This month** chart (TUI only) |
 | `--output` | — | Print monthly data as `table` or `json` and exit |
 | `--remaining` | off | Print the number of AI credits left this month and exit (not combinable with `--output`) |
 | `--offline` | off | Skip network pricing refresh; use cached/bundled pricing only |

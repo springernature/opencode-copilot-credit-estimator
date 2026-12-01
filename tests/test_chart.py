@@ -1,17 +1,65 @@
 """Rendering checks for the cumulative credit chart."""
 
+import sys
+from datetime import datetime, timezone
 from unittest.mock import patch
 
 import pytest
 from textual.color import Color
 
-from estimator import CreditChart, CreditEstimatorApp
+from estimator import CreditChart, CreditEstimatorApp, main
 
 
 def make_app():
     return CreditEstimatorApp(
         db="/nonexistent/opencode.db", budget=50_000, interval=3600, offline=True
     )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("args", "labels", "credits"),
+    [
+        ([], ["0", "1"], [0.0, 10.0]),
+        (["--no-day-zero"], ["1"], [10.0]),
+    ],
+)
+async def test_month_chart_day_zero_on_the_first(args, labels, credits):
+    now = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
+    row = {
+        "ts_ms": int(now.replace(hour=10).timestamp() * 1000),
+        "model": "test-model",
+        "input": 100,
+        "output": 0,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cache_write": 0,
+    }
+    with (
+        patch.object(sys, "argv", ["occe", "--offline", *args]),
+        patch.object(CreditEstimatorApp, "run", autospec=True) as run,
+    ):
+        main()
+    app, = run.call_args.args
+    with (
+        patch("estimator.datetime", wraps=datetime) as clock,
+        patch("estimator.fetch_rows", return_value=[row]),
+        patch("estimator.PRICING", {"test-model": (1000, 0, None, 0)}),
+    ):
+        clock.now.return_value = now
+        async with app.run_test(size=(100, 40)):
+            chart = app.query_one(CreditChart)
+            with (
+                patch.object(chart.plt, "plot", wraps=chart.plt.plot) as plot,
+                patch.object(chart.plt, "xticks", wraps=chart.plt.xticks) as ticks,
+            ):
+                lines = chart.render().plain.splitlines()
+            positions = list(range(len(labels)))
+            assert plot.call_args.args == (positions, credits)
+            assert ticks.call_args.args == (positions, labels)
+            if labels[0] == "0":
+                left_edge = next(line.index("─") for line in lines if "─" in line)
+                assert lines[-1].index("0") == left_edge
 
 
 @pytest.mark.asyncio
